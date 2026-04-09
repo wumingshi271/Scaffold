@@ -1,0 +1,31 @@
+# 服务器端口号
+server:
+  port: 8080
+
+# Spring 数据源配置
+spring:
+  datasource:
+    # 使用 Druid 连接池
+    type: com.alibaba.druid.pool.DruidDataSource
+    # MySQL 驱动类名
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接 URL
+    host: localhost
+    port: 3306
+    database: scaffold
+    # 数据库用户名
+    username:
+    # 数据库密码（请替换为实际密码）
+    password:
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      # 单个文件最大大小
+      max-file-size: 10MB
+      # 整个请求最大大小（包含多个文件）
+      max-request-size: 100MB
+
+# Knife4j 接口文档增强开关（true 表示启用）
+knife4j:
+  enable: true
