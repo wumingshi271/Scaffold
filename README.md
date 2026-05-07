@@ -148,15 +148,3 @@ java -cp target/classes com.personal.scaffold.generator.CodeGenerator
 ```powershell
 java -Dgenerator.db.password=123456 -Dgenerator.tables=sys_user -cp target/classes com.personal.scaffold.generator.CodeGenerator
 ```
-
-## Git 忽略规则
-
-已忽略以下不应提交的内容：
-
-- 构建产物：`target/`
-- IDE 配置：`.idea/`、`.vscode/`、`*.iml`
-- 本地密钥和环境变量：`.env`、`.env.*`、`application-*.local.yml`
-- 运行日志和 JVM dump：`logs/`、`*.log`、`*.hprof`、`hs_err_pid*`
-- 系统元数据：`.DS_Store`、`Thumbs.db`
-
-`application-dev.yml` 和 `application-prod.yml` 不包含真实密码，只保留环境变量占位，适合作为模板提交。
