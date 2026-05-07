@@ -10,13 +10,58 @@ spring:
     # MySQL 驱动类名
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 数据库连接 URL
-    host: localhost
-    port: 3306
-    database: scaffold
+    url: ${DB_URL:jdbc:mysql://localhost:3306/scaffold_dev?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&serverTimezone=Asia/Shanghai&characterEncoding=utf-8}
     # 数据库用户名
-    username:
-    # 数据库密码（请替换为实际密码）
-    password:
+    username: ${DB_USERNAME:root}
+    # 数据库密码
+    password: ${DB_PASSWORD:}
+    # Druid 连接池配置
+    druid:
+      # 初始连接数
+      initial-size: 5
+      # 最小空闲连接数
+      min-idle: 5
+      # 最大活跃连接数
+      max-active: 20
+      # 获取连接最大等待时间（毫秒）
+      max-wait: 60000
+      # 空闲连接回收检测间隔（毫秒）
+      time-between-eviction-runs-millis: 60000
+      # 连接最小空闲时间（毫秒），超过将被回收
+      min-evictable-idle-time-millis: 300000
+      # 连接有效性检测 SQL
+      validation-query: SELECT 1
+      # 空闲时检测连接有效性
+      test-while-idle: true
+      # 借出时不检测（提升性能）
+      test-on-borrow: false
+      # 归还时不检测（提升性能）
+      test-on-return: false
+      # 监控统计和防火墙配置
+      filters: stat,wall
+      # 监控页配置
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: 123456
+        reset-enable: false
+      # Web 关联监控配置
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: '*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*'
+      # 慢 SQL 记录
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 2000
+        wall:
+          enabled: true
+          config:
+            delete-allow: true
+            drop-table-allow: false
 
   # 文件上传配置
   servlet:
@@ -25,6 +70,11 @@ spring:
       max-file-size: 10MB
       # 整个请求最大大小（包含多个文件）
       max-request-size: 100MB
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/sys_user.sql
 
 # Knife4j 接口文档增强开关（true 表示启用）
 knife4j:
