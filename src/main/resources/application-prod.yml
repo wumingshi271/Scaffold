@@ -1,0 +1,58 @@
+# 服务器端口号
+server:
+  port: 8080
+
+# Spring 数据源配置
+spring:
+  datasource:
+    # 使用 Druid 连接池
+    type: com.alibaba.druid.pool.DruidDataSource
+    # MySQL 驱动类名
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接 URL（请替换为生产环境地址）
+    url: ${DB_URL:jdbc:mysql://localhost:3306/scaffold_prod?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf-8}
+    # 数据库用户名
+    username: ${DB_USERNAME:}
+    # 数据库密码
+    password: ${DB_PASSWORD:}
+    # Druid 连接池配置（生产环境调优）
+    druid:
+      initial-size: 10
+      min-idle: 10
+      max-active: 50
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      # 监控统计和防火墙配置
+      filters: stat,wall
+      # 监控页配置（生产环境建议修改默认密码或关闭）
+      stat-view-servlet:
+        enabled: false
+      # Web 关联监控配置
+      web-stat-filter:
+        enabled: false
+      # 慢 SQL 记录
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true
+          slow-sql-millis: 1000
+        wall:
+          enabled: true
+          config:
+            delete-allow: true
+            drop-table-allow: false
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+
+# Knife4j 接口文档（生产环境关闭）
+knife4j:
+  enable: false
