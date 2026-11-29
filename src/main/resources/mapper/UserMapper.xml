@@ -1,6 +1,62 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.personal.scaffold.modules.mapper.UserMapper">
+    <sql id="publicColumns">
+        id, username, nickname, phone, create_time, update_time, is_deleted
+    </sql>
+
+    <sql id="normalizedUsername">
+        lower(public.unaccent(CAST(#{username} AS text)))
+    </sql>
+
+    <sql id="activeUserFilter">
+        WHERE is_deleted = 0
+        <if test="username != null">
+            AND username_key LIKE ('%' || <include refid="normalizedUsername"/> || '%')
+        </if>
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO sys_user (username, username_key, password, nickname, phone)
+        VALUES (#{username}, <include refid="normalizedUsername"/>, #{password},
+                #{nickname,jdbcType=VARCHAR}, #{phone,jdbcType=VARCHAR})
+    </insert>
+
+    <update id="update">
+        UPDATE sys_user
+        <set>
+            username = #{username},
+            username_key = <include refid="normalizedUsername"/>,
+            password = #{password},
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            update_time = LOCALTIMESTAMP(0)
+        </set>
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <update id="delete">
+        UPDATE sys_user SET is_deleted = 1, update_time = LOCALTIMESTAMP(0)
+        WHERE id = #{id} AND is_deleted = 0
+    </update>
+
+    <select id="findById" resultType="SysUser">
+        SELECT <include refid="publicColumns"/> FROM sys_user
+        WHERE id = #{id} AND is_deleted = 0
+    </select>
+
+    <select id="list" resultType="SysUser">
+        SELECT <include refid="publicColumns"/> FROM sys_user WHERE is_deleted = 0
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM sys_user <include refid="activeUserFilter"/>
+    </select>
+
+    <select id="page" resultType="SysUser">
+        SELECT <include refid="publicColumns"/> FROM sys_user
+        <include refid="activeUserFilter"/>
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
 </mapper>

@@ -1,3 +1,0 @@
-ALTER TABLE sys_user
-    ADD COLUMN password_hashed TINYINT NOT NULL DEFAULT 0 COMMENT '是否已哈希' AFTER password,
-    MODIFY COLUMN password VARCHAR(100) NOT NULL COMMENT '密码哈希';

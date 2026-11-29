@@ -1,7 +1,7 @@
 package com.personal.scaffold.modules.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.personal.scaffold.common.exception.BusinessException;
+import com.personal.scaffold.modules.dto.PageResult;
 import com.personal.scaffold.modules.dto.UserDTO;
 import com.personal.scaffold.modules.dto.UserPageQueryDTO;
 import com.personal.scaffold.modules.entity.SysUser;
@@ -48,8 +48,12 @@ class UserServiceTests {
 
         UserPageQueryDTO queryDTO = new UserPageQueryDTO();
         queryDTO.setUsername("li");
-        IPage<SysUser> page = userService.pageUsers(queryDTO);
-        assertThat(page.getRecords()).extracting(SysUser::getUsername).contains("lisi");
+        PageResult<SysUser> page = userService.pageUsers(queryDTO);
+        assertThat(page.records()).extracting(SysUser::getUsername).contains("lisi");
+
+        userService.updateUser(id, userDTO("lisi", "new-password", null, null));
+        assertThat(userService.getUser(id).getNickname()).isEqualTo("李四");
+        assertThat(userService.getUser(id).getPhone()).isEqualTo("13900000000");
 
         userService.deleteUser(id);
         assertThatThrownBy(() -> userService.getUser(id)).isInstanceOf(BusinessException.class);
@@ -78,8 +82,6 @@ class UserServiceTests {
         assertThat(secondHash).hasSize(96).isNotEqualTo(firstHash);
         assertThat(passwordEncoder.matches(password, secondHash)).isTrue();
         assertThat(passwordEncoder.matches("其他密码", secondHash)).isFalse();
-        assertThat(jdbc.queryForObject("SELECT password_hashed FROM sys_user WHERE id = ?", Integer.class, id))
-                .isEqualTo(1);
     }
 
     private String readHash(Long id) {

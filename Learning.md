@@ -1,5 +1,7 @@
 # Spring Boot 零基础完全学习指南
 
+> 本文保留 Spring Boot 3.2、MyBatis-Plus 和 MySQL 版本的学习示例。当前分支的 PostgreSQL 项目以 [README](README.md) 为准。
+
 > 以 `scaffold` 脚手架项目为教材，逐文件、逐注解、逐概念细致讲解。
 
 ---

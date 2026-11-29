@@ -1,22 +1,43 @@
-# 应用名称与激活环境配置
 spring:
   application:
     name: scaffold
   profiles:
-    active: dev
+    default: dev
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driver-class-name: org.postgresql.Driver
+    druid:
+      initial-size: 1
+      min-idle: 1
+      max-active: 8
+      max-wait: 3000
+      validation-query: SELECT 1
+      test-while-idle: true
+      filters: ""
+      filter:
+        stat:
+          enabled: false
+        wall:
+          enabled: false
+      stat-view-servlet:
+        enabled: false
+      web-stat-filter:
+        enabled: false
+  sql:
+    init:
+      mode: never
+  flyway:
+    default-schema: public
 
-# MyBatis-Plus 配置
-mybatis-plus:
-  # Mapper XML 文件位置（扫描所有 classpath 下的 mapper 目录）
+mybatis:
   mapper-locations: classpath*:/mapper/*.xml
   type-aliases-package: com.personal.scaffold.modules.entity
   configuration:
-    # 数据库下划线字段自动转 Java 驼峰属性（如 user_name -> userName）
     map-underscore-to-camel-case: true
-    # SQL 日志输出可能包含凭据参数和查询结果
     log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
-  global-config:
-    db-config:
-      logic-delete-field: isDeleted
-      logic-delete-value: 1
-      logic-not-delete-value: 0
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

@@ -1,0 +1,33 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-tests:
+    runs-on: ubuntu-latest
+    env:
+      SCAFFOLD_POSTGRES_DB: scaffold_test
+      SCAFFOLD_POSTGRES_PORT: 55432
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Start PostgreSQL
+        run: docker compose -p scaffold-test up -d --wait
+      - name: Verify
+        run: |
+          chmod +x ./mvnw
+          ./mvnw -B verify
+      - name: Stop test database
+        if: always()
+        run: docker compose -p scaffold-test down --volumes

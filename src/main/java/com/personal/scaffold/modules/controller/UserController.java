@@ -1,7 +1,7 @@
 package com.personal.scaffold.modules.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.personal.scaffold.common.result.Result;
+import com.personal.scaffold.modules.dto.PageResult;
 import com.personal.scaffold.modules.dto.UserDTO;
 import com.personal.scaffold.modules.dto.UserPageQueryDTO;
 import com.personal.scaffold.modules.dto.UserResponse;
@@ -48,13 +48,13 @@ public class UserController {
     @Operation(summary = "查询所有用户", description = "新调用方请使用 GET /user/page", deprecated = true)
     @GetMapping("/list")
     public Result<List<UserResponse>> list() {
-        return Result.success(userService.list().stream().map(UserResponse::from).toList());
+        return Result.success(userService.listUsers().stream().map(UserResponse::from).toList());
     }
 
     @Operation(summary = "分页查询用户")
     @GetMapping("/page")
-    public Result<IPage<UserResponse>> page(@Valid UserPageQueryDTO queryDTO) {
-        return Result.success(userService.pageUsers(queryDTO).convert(UserResponse::from));
+    public Result<PageResult<UserResponse>> page(@Valid UserPageQueryDTO queryDTO) {
+        return Result.success(userService.pageUsers(queryDTO).map(UserResponse::from));
     }
 
     @Operation(summary = "根据ID查询")
