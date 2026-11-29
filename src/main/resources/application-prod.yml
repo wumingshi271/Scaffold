@@ -35,11 +35,11 @@ spring:
       # Web 关联监控配置
       web-stat-filter:
         enabled: false
-      # 慢 SQL 记录
+      # 慢 SQL 统计
       filter:
         stat:
           enabled: true
-          log-slow-sql: true
+          log-slow-sql: false
           slow-sql-millis: 1000
         wall:
           enabled: true

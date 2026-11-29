@@ -13,8 +13,8 @@ mybatis-plus:
   configuration:
     # 数据库下划线字段自动转 Java 驼峰属性（如 user_name -> userName）
     map-underscore-to-camel-case: true
-    # 控制台打印 SQL 日志（开发调试用，生产环境请使用 Slf4jImpl）
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # SQL 日志输出可能包含凭据参数和查询结果
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
   global-config:
     db-config:
       logic-delete-field: isDeleted

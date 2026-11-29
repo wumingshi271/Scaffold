@@ -4,12 +4,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.personal.scaffold.common.result.Result;
 import com.personal.scaffold.modules.dto.UserDTO;
 import com.personal.scaffold.modules.dto.UserPageQueryDTO;
-import com.personal.scaffold.modules.entity.SysUser;
+import com.personal.scaffold.modules.dto.UserResponse;
 import com.personal.scaffold.modules.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/user")
@@ -42,21 +44,22 @@ public class UserController {
         return Result.success();
     }
 
-    @Operation(summary = "查询所有")
+    @Deprecated
+    @Operation(summary = "查询所有用户", description = "新调用方请使用 GET /user/page", deprecated = true)
     @GetMapping("/list")
-    public Result<?> list() {
-        return Result.success(userService.list());
+    public Result<List<UserResponse>> list() {
+        return Result.success(userService.list().stream().map(UserResponse::from).toList());
     }
 
     @Operation(summary = "分页查询用户")
     @GetMapping("/page")
-    public Result<IPage<SysUser>> page(@Valid UserPageQueryDTO queryDTO) {
-        return Result.success(userService.pageUsers(queryDTO));
+    public Result<IPage<UserResponse>> page(@Valid UserPageQueryDTO queryDTO) {
+        return Result.success(userService.pageUsers(queryDTO).convert(UserResponse::from));
     }
 
     @Operation(summary = "根据ID查询")
     @GetMapping({"/{id}", "/get/{id}"})
-    public Result<SysUser> get(@PathVariable Long id) {
-        return Result.success(userService.getUser(id));
+    public Result<UserResponse> get(@PathVariable Long id) {
+        return Result.success(UserResponse.from(userService.getUser(id)));
     }
 }

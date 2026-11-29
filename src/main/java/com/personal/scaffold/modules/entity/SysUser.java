@@ -6,8 +6,10 @@ import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.ToString;
 
 import java.time.LocalDateTime;
 
@@ -22,8 +24,14 @@ public class SysUser {
     @Schema(description = "用户名")
     private String username;
 
-    @Schema(description = "密码")
+    @TableField(select = false)
+    @JsonIgnore
+    @ToString.Exclude
     private String password;
+
+    @TableField(select = false)
+    @JsonIgnore
+    private Boolean passwordHashed;
 
     @Schema(description = "昵称")
     private String nickname;

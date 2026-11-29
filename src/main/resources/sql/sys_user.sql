@@ -1,11 +1,8 @@
-CREATE DATABASE IF NOT EXISTS scaffold_dev DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-
-USE scaffold_dev;
-
 CREATE TABLE IF NOT EXISTS sys_user (
     id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '用户ID',
     username VARCHAR(50) NOT NULL COMMENT '用户名',
-    password VARCHAR(100) NOT NULL COMMENT '密码',
+    password VARCHAR(100) NOT NULL COMMENT '密码哈希',
+    password_hashed TINYINT NOT NULL DEFAULT 0 COMMENT '是否已哈希',
     nickname VARCHAR(50) NULL COMMENT '昵称',
     phone VARCHAR(11) NULL COMMENT '手机号',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',

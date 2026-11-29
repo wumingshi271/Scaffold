@@ -8,6 +8,8 @@ import com.personal.scaffold.modules.entity.SysUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +22,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class UserServiceTests {
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Test
     void createUpdatePageAndDeleteUser() {
@@ -53,6 +61,29 @@ class UserServiceTests {
 
         assertThatThrownBy(() -> userService.createUser(userDTO("duplicate", "abcdef", null, null)))
                 .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    void passwordIsHashedOnCreateAndUpdateWithIndependentSalts() {
+        String password = "密码".repeat(50);
+        UserDTO dto = userDTO("password-test", password, null, null);
+        Long id = userService.createUser(dto);
+        String firstHash = readHash(id);
+        assertThat(firstHash).hasSize(96).isNotEqualTo(password);
+        assertThat(passwordEncoder.matches(password, firstHash)).isTrue();
+        assertThat(userService.getUser(id).getPassword()).isNull();
+
+        userService.updateUser(id, dto);
+        String secondHash = readHash(id);
+        assertThat(secondHash).hasSize(96).isNotEqualTo(firstHash);
+        assertThat(passwordEncoder.matches(password, secondHash)).isTrue();
+        assertThat(passwordEncoder.matches("其他密码", secondHash)).isFalse();
+        assertThat(jdbc.queryForObject("SELECT password_hashed FROM sys_user WHERE id = ?", Integer.class, id))
+                .isEqualTo(1);
+    }
+
+    private String readHash(Long id) {
+        return jdbc.queryForObject("SELECT password FROM sys_user WHERE id = ?", String.class, id);
     }
 
     private UserDTO userDTO(String username, String password, String nickname, String phone) {

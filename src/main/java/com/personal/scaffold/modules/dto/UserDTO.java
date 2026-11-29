@@ -1,9 +1,11 @@
 package com.personal.scaffold.modules.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
 public class UserDTO {
@@ -13,6 +15,8 @@ public class UserDTO {
 
     @NotBlank(message = "密码不能为空")
     @Size(max = 100, message = "密码长度不能超过100个字符")
+    @Schema(accessMode = Schema.AccessMode.WRITE_ONLY)
+    @ToString.Exclude
     private String password;
 
     @Size(max = 50, message = "昵称长度不能超过50个字符")

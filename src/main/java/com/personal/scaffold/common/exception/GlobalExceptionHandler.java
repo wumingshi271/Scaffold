@@ -4,6 +4,7 @@ import com.personal.scaffold.common.constant.ResultCode;
 import com.personal.scaffold.common.result.Result;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -56,6 +57,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public Result<?> httpMessageNotReadable(HttpMessageNotReadableException e) {
         return Result.fail(ResultCode.PARAM_ERROR.getCode(), "请求体格式错误");
+    }
+
+    @ExceptionHandler(DataAccessException.class)
+    public Result<?> dataAccess(DataAccessException e) {
+        log.error("数据库操作失败 ({})", e.getClass().getSimpleName());
+        return Result.fail(ResultCode.SYSTEM_ERROR);
     }
 
     @ExceptionHandler(Exception.class)
